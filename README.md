@@ -1,11 +1,11 @@
-# IPTV TV
+# Tvplayer
 
 给 Android TV 和旧款小米电视使用的遥控器直播播放器。输入自己的 HTTP(S) M3U 地址，即可浏览频道、查看节目单和切换线路。应用不内置直播源。
 
 ## 安装与配置
 
-1. 在 [GitHub Releases](https://github.com/shwhy1998/IPTV-TV/releases) 下载 `IPTV-TV.apk`。应用支持 Android 6.0（API 23）及以上版本。
-2. 通过电视的应用安装功能或 Android SDK 的 `adb install -r IPTV-TV.apk` 安装。
+1. 在 [GitHub Releases](https://github.com/shwhy1998/Tvplayer/releases) 下载 `Tvplayer.apk`。应用支持 Android 6.0（API 23）及以上版本。
+2. 通过电视的应用安装功能或 Android SDK 的 `adb install -r Tvplayer.apk` 安装。
 3. 首次启动没有直播源时，按左键打开添加表单。也可以按菜单键进入「设置 → 直播源」，添加电视能访问的 M3U 地址。
 
 新版 Release 使用项目专用签名。如果电视此前安装的是本地调试版，需要先卸载旧版，再安装 Release 并重新添加直播源。之后可在同一签名下覆盖升级。
@@ -41,7 +41,7 @@
 
 Windows 使用 `gradlew.bat :app:assembleDebug`。调试 APK 位于 `app/build/outputs/apk/debug/`。
 
-每次推送分支或更新 PR 都会触发 [GitHub Actions 构建](https://github.com/shwhy1998/IPTV-TV/actions)。合并到 `main` 后，工作流会签名 APK，校验签名并将 APK 和 SHA-256 文件发布到 Release。
+每次推送分支或更新 PR 都会触发 [GitHub Actions 构建](https://github.com/shwhy1998/Tvplayer/actions)。合并到 `main` 后，工作流会签名 APK，校验签名并将 APK 和 SHA-256 文件发布到 Release。
 
 ## 测试
 

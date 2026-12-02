@@ -63,9 +63,9 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$APK_KEYSTORE" | base64 --decode > "$key"
           "$signer" sign --ks "$key" --ks-type PKCS12 --ks-key-alias iptv-tv \
-            --ks-pass env:APK_KEYSTORE_PASSWORD --out IPTV-TV.apk app-release-unsigned.apk
-          "$signer" verify --print-certs IPTV-TV.apk
-          sha256sum IPTV-TV.apk > IPTV-TV.apk.sha256
+            --ks-pass env:APK_KEYSTORE_PASSWORD --out Tvplayer.apk app-release-unsigned.apk
+          "$signer" verify --print-certs Tvplayer.apk
+          sha256sum Tvplayer.apk > Tvplayer.apk.sha256
       - name: Publish Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,12 +74,12 @@ jobs:
           version="$(tr -d '\r\n' < VERSION)"
           stable="v$version"
           preview="$stable-build.$GITHUB_RUN_NUMBER"
-          assets=(IPTV-TV.apk IPTV-TV.apk.sha256)
+          assets=(Tvplayer.apk Tvplayer.apk.sha256)
           if ! gh release view "$stable" --json tagName >/dev/null 2>&1; then
             notes="release-notes/$stable.md"
             test -s "$notes"
             if gh release create "$stable" "${assets[@]}" --target "$GITHUB_SHA" \
-                --title "IPTV TV $stable" --notes-file "$notes" --latest; then
+                --title "Tvplayer $stable" --notes-file "$notes" --latest; then
               exit 0
             fi
             gh release view "$stable" --json tagName >/dev/null
@@ -96,4 +96,4 @@ jobs:
             fi
           } > "$RUNNER_TEMP/release-notes.md"
           gh release create "$preview" "${assets[@]}" --target "$GITHUB_SHA" --prerelease \
-            --title "IPTV TV $preview" --notes-file "$RUNNER_TEMP/release-notes.md"
+            --title "Tvplayer $preview" --notes-file "$RUNNER_TEMP/release-notes.md"

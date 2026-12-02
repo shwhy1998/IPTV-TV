@@ -951,7 +951,7 @@ public final class MainActivity extends Activity {
             case KeyEvent.KEYCODE_BACK:
                 if (drawerOpen) { closeDrawer(); return true; }
                 if (event.getRepeatCount() == 0) {
-                    choose("退出 IPTV？", new String[]{"退出"}, -1, (dialog, index) -> finish());
+                    choose("退出 Tvplayer？", new String[]{"退出"}, -1, (dialog, index) -> finish());
                 }
                 return true;
             default:
