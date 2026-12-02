@@ -28,13 +28,14 @@ import org.json.JSONArray;
 
 public final class MainActivity extends Activity {
     private static final String DEFAULT_SOURCE = "";
-    private static final int DIVIDER = 0xff3e4145;
-    private static final int INK = 0xfff7f7f7;
-    private static final int MUTED = 0xffc8cacf;
-    private static final int LIVE = 0xffa7e1d4;
-    private static final int PROGRAMME = 0xff91bdb5;
-    private static final int SHEET = 0xf216191b;
-    private static final int ROW_COUNT = 5;
+    private static final int DIVIDER = 0xff36465b;
+    private static final int INK = 0xfff4f7fc;
+    private static final int MUTED = 0xffb3c1d4;
+    private static final int LIVE = 0xffb6d7ff;
+    private static final int PROGRAMME = 0xffa4bee0;
+    private static final int SHEET = 0xf2111b29;
+    private static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    private static final int ROW_COUNT = 7;
     private static final boolean MI_TV_4 = "xmen".equals(Build.DEVICE) && "amlogic".equals(Build.HARDWARE);
     private final Handler handler = new Handler(Looper.getMainLooper());
     private LogoLoader logoLoader;
@@ -82,7 +83,7 @@ public final class MainActivity extends Activity {
         video = new SurfaceView(this);
         root.addView(video, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         root.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) -> fitVideo());
-        status = text("", 19, INK);
+        status = text("", 20, INK);
         status.setGravity(Gravity.CENTER);
         root.addView(status, new FrameLayout.LayoutParams(-1, -1));
         buildOverlays();
@@ -100,22 +101,22 @@ public final class MainActivity extends Activity {
     private void buildOverlays() {
         int width = getResources().getDisplayMetrics().widthPixels;
         drawer = column();
-        drawer.setPadding(dp(10), dp(12), dp(10), dp(15));
-        drawer.setBackground(panel(0xee151719, DIVIDER, 9));
+        drawer.setPadding(dp(12), dp(8), dp(12), dp(12));
+        drawer.setBackground(panel(SHEET, DIVIDER, 14));
         int height = getResources().getDisplayMetrics().heightPixels;
         FrameLayout.LayoutParams drawerPosition = new FrameLayout.LayoutParams(
-            Math.round(width * .36f), Math.round(height * .89f), Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        drawerPosition.leftMargin = dp(20);
+            Math.round(width * .36f), Math.round(height * .86f), Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        drawerPosition.leftMargin = dp(26);
         root.addView(drawer, drawerPosition);
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(8), 0, dp(8), 0);
-        header.addView(text("‹", 22, MUTED));
-        groupLabel = text("", 19, INK);
+        header.addView(text("‹", 24, LIVE));
+        groupLabel = text("", 20, INK);
         groupLabel.setGravity(Gravity.CENTER);
-        groupLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        groupLabel.setTypeface(MEDIUM);
         header.addView(groupLabel, new LinearLayout.LayoutParams(0, -2, 1));
-        header.addView(text("›", 22, MUTED));
+        header.addView(text("›", 24, LIVE));
         drawer.addView(header, new LinearLayout.LayoutParams(-1, dp(42)));
         addDivider(drawer);
         LinearLayout rows = column();
@@ -124,9 +125,9 @@ public final class MainActivity extends Activity {
         drawer.setVisibility(View.GONE);
 
         info = column();
-        info.setPadding(dp(30), dp(38), Math.round(width * .30f), dp(27));
+        info.setPadding(dp(34), dp(52), Math.round(width * .26f), dp(30));
         info.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{0x00000000, 0x87000000, 0xe6000000}));
+            new int[]{0x00000000, 0x99111b29, 0xf2111b29}));
         FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(
             -1, -2, Gravity.BOTTOM | Gravity.LEFT);
         root.addView(info, position);
@@ -137,17 +138,17 @@ public final class MainActivity extends Activity {
         infoLogo.setPadding(0, 0, 0, 0);
         infoLogo.setScaleType(ImageView.ScaleType.FIT_START);
         infoLogo.setAdjustViewBounds(true);
-        infoLogo.setMaxWidth(dp(142));
+        infoLogo.setMaxWidth(dp(150));
         station.addView(infoLogo, new LinearLayout.LayoutParams(-2, dp(41)));
         infoDivider = broadcastText("│", 17);
         infoDivider.setTextColor(MUTED);
         infoDivider.setGravity(Gravity.CENTER);
         station.addView(infoDivider, new LinearLayout.LayoutParams(dp(25), -2));
-        infoChannel = broadcastText("", 29);
-        infoChannel.setTypeface(Typeface.DEFAULT_BOLD);
+        infoChannel = broadcastText("", 30);
+        styleChannelName(infoChannel);
         station.addView(infoChannel, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout.LayoutParams headerPosition = new LinearLayout.LayoutParams(-1, -2);
-        headerPosition.bottomMargin = dp(8);
+        headerPosition.bottomMargin = dp(12);
         info.addView(station, headerPosition);
         currentLine = new ProgrammeLine("正在播出");
         nextLine = new ProgrammeLine("下一节目");
@@ -163,19 +164,20 @@ public final class MainActivity extends Activity {
 
     private final class ProgrammeLine {
         final LinearLayout row = new LinearLayout(MainActivity.this);
-        final TextView range = broadcastText("", 16);
-        final TextView title = broadcastText("", 18);
+        final TextView range = broadcastText("", 15);
+        final TextView title = broadcastText("", 19);
 
         ProgrammeLine(String label) {
-            TextView caption = broadcastText(label, 15);
-            caption.setTextColor(MUTED);
+            TextView caption = broadcastText(label, 14);
+            caption.setTextColor("正在播出".equals(label) ? LIVE : MUTED);
             range.setTextColor(MUTED);
             range.setFontFeatureSettings("tnum");
+            caption.setTypeface(MEDIUM);
             for (TextView value : new TextView[]{caption, range, title}) value.setGravity(Gravity.CENTER_VERTICAL);
-            row.addView(caption, new LinearLayout.LayoutParams(dp(76), -1));
-            row.addView(range, new LinearLayout.LayoutParams(dp(107), -1));
+            row.addView(caption, new LinearLayout.LayoutParams(dp(68), -1));
+            row.addView(range, new LinearLayout.LayoutParams(dp(106), -1));
             row.addView(title, new LinearLayout.LayoutParams(0, -1, 1));
-            info.addView(row, new LinearLayout.LayoutParams(-1, dp(26)));
+            info.addView(row, new LinearLayout.LayoutParams(-1, dp(28)));
         }
 
         void bind(Playlist.Programme programme) {
@@ -294,6 +296,12 @@ public final class MainActivity extends Activity {
         return view;
     }
 
+    private void styleChannelName(TextView name) {
+        name.setTypeface(MEDIUM);
+        name.setFontFeatureSettings("tnum");
+        name.setIncludeFontPadding(true);
+    }
+
     private void editSource(String previous) {
         Dialog dialog = new Dialog(this);
         LinearLayout body = sheetBody(null);
@@ -301,7 +309,7 @@ public final class MainActivity extends Activity {
         address.setSingleLine(true);
         address.setTextColor(INK);
         address.setHintTextColor(MUTED);
-        address.setTextSize(16);
+        address.setTextSize(17);
         address.setPadding(dp(12), 0, dp(12), 0);
         address.setBackground(focusBackground());
         address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
@@ -328,7 +336,6 @@ public final class MainActivity extends Activity {
             if (activeSource.isEmpty() || Objects.equals(activeSource, previous)) activateSource(url);
             else manageSources();
         });
-        addSheetAction(body, "取消", dialog::dismiss);
         showSheet(dialog, body);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE |
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
@@ -619,8 +626,8 @@ public final class MainActivity extends Activity {
         final LinearLayout container = new LinearLayout(MainActivity.this);
         final ImageView logo = newLogo();
         final TextView name = text("", 18, INK);
-        final TextView title = programmeText(14, MUTED, 3);
-        final TextView multiLine = text("多线", 12, MUTED);
+        final TextView title = text("", 14, MUTED);
+        final TextView lineCount = text("", 14, LIVE);
         final TextView live = text("在播", 12, LIVE);
         final GradientDrawable selected = focusFrame();
 
@@ -628,23 +635,29 @@ public final class MainActivity extends Activity {
             container.setGravity(Gravity.CENTER_VERTICAL);
             container.setPadding(dp(8), 0, dp(8), 0);
             LinearLayout.LayoutParams position = new LinearLayout.LayoutParams(-1, 0, 1);
-            position.topMargin = dp(3);
+            position.topMargin = dp(2);
             parent.addView(container, position);
-            container.addView(logo, new LinearLayout.LayoutParams(dp(53), dp(30)));
+            container.addView(logo, new LinearLayout.LayoutParams(dp(56), dp(32)));
             LinearLayout labels = column();
-            labels.setPadding(dp(9), 0, dp(6), 0);
-            name.setTypeface(Typeface.DEFAULT_BOLD);
-            name.setIncludeFontPadding(false);
-            title.setIncludeFontPadding(false);
+            labels.setPadding(dp(11), 0, dp(8), 0);
+            styleChannelName(name);
+            title.setMarqueeRepeatLimit(-1);
             labels.addView(name);
             LinearLayout.LayoutParams titlePosition = new LinearLayout.LayoutParams(-1, -2);
-            titlePosition.topMargin = dp(3);
+            titlePosition.topMargin = dp(2);
             labels.addView(title, titlePosition);
             container.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-            LinearLayout.LayoutParams livePosition = new LinearLayout.LayoutParams(-2, -2);
-            livePosition.leftMargin = dp(6);
-            container.addView(multiLine);
-            container.addView(live, livePosition);
+            lineCount.setGravity(Gravity.CENTER);
+            lineCount.setMinWidth(dp(25));
+            lineCount.setPadding(dp(5), 0, dp(5), 0);
+            lineCount.setFontFeatureSettings("tnum");
+            lineCount.setTypeface(MEDIUM);
+            lineCount.setBackground(panel(0xff20354f, 0xff456284, 5));
+            LinearLayout indicators = column();
+            indicators.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+            indicators.addView(lineCount, new LinearLayout.LayoutParams(-2, dp(22)));
+            indicators.addView(live);
+            container.addView(indicators, new LinearLayout.LayoutParams(-2, -2));
         }
 
         void bind(Playlist.Channel channel, boolean focused) {
@@ -654,7 +667,12 @@ public final class MainActivity extends Activity {
             Playlist.Programme programme = playlist.programme(channel, false);
             title.setText(programme == null ? "暂无节目单" : programme.title);
             title.setTextColor(programme == null ? MUTED : focused ? LIVE : PROGRAMME);
-            multiLine.setVisibility(channel.lines.size() >= 2 ? View.VISIBLE : View.GONE);
+            title.setEllipsize(focused ? TextUtils.TruncateAt.MARQUEE : TextUtils.TruncateAt.END);
+            title.setSelected(focused);
+            int count = channel.lines.size();
+            lineCount.setText(Integer.toString(count));
+            lineCount.setContentDescription(count + " 条线路");
+            lineCount.setVisibility(count >= 2 ? View.VISIBLE : View.GONE);
             live.setVisibility(channel == playing ? View.VISIBLE : View.GONE);
             logoLoader.bind(logo, channel, View.INVISIBLE, null);
         }
@@ -670,7 +688,7 @@ public final class MainActivity extends Activity {
         TextView label = text("", size, color);
         label.setSingleLine(false);
         label.setMaxLines(lines);
-        label.setIncludeFontPadding(false);
+        label.setLineSpacing(dp(1), 1f);
         return label;
     }
 
@@ -703,27 +721,28 @@ public final class MainActivity extends Activity {
 
     private void buildTools() {
         tools = new LinearLayout(this);
-        tools.setPadding(dp(8), dp(6), dp(8), dp(6));
-        tools.setBackground(panel(0xe216191b, DIVIDER, 12));
+        tools.setPadding(dp(5), dp(5), dp(5), dp(5));
+        tools.setBackground(panel(0xe8111b29, DIVIDER, 8));
         FrameLayout.LayoutParams position = new FrameLayout.LayoutParams(
-            dp(252), dp(68), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            dp(264), dp(58), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         position.bottomMargin = dp(24);
         root.addView(tools, position);
-        addTool("线路", android.R.drawable.ic_menu_directions);
-        addTool("设置", android.R.drawable.ic_menu_preferences);
+        addTool("线路", R.drawable.ic_playback_routes);
+        addTool("设置", R.drawable.ic_playback_settings);
         tools.setVisibility(View.GONE);
     }
 
     private void addTool(String label, int icon) {
-        LinearLayout item = column();
+        LinearLayout item = new LinearLayout(this);
         item.setGravity(Gravity.CENTER);
         ImageView picture = new ImageView(this);
         picture.setImageResource(icon);
         picture.setColorFilter(INK);
         item.addView(picture, new LinearLayout.LayoutParams(dp(22), dp(22)));
-        TextView name = text(label, 13, INK);
+        TextView name = text(label, 16, INK);
+        name.setTypeface(MEDIUM);
         LinearLayout.LayoutParams labelPosition = new LinearLayout.LayoutParams(-2, -2);
-        labelPosition.topMargin = dp(3);
+        labelPosition.leftMargin = dp(8);
         item.addView(name, labelPosition);
         tools.addView(item, new LinearLayout.LayoutParams(0, -1, 1));
         toolItems.add(item);
@@ -733,12 +752,12 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < toolItems.size(); i++) {
             LinearLayout item = toolItems.get(i);
             item.setSelected(i == toolIndex);
-            item.setBackground(i == toolIndex ? focusFrame() : null);
+            item.setBackground(i == toolIndex ? panel(0xff233952, 0xff84b5ed, 5) : null);
         }
     }
 
     private GradientDrawable focusFrame() {
-        return panel(0x33ffffff, 0xffdde8e6, 7);
+        return panel(0xff233952, 0xff84b5ed, 8);
     }
 
     private StateListDrawable focusBackground() {
@@ -750,11 +769,11 @@ public final class MainActivity extends Activity {
 
     private LinearLayout sheetBody(String heading) {
         LinearLayout body = column();
-        body.setPadding(dp(16), dp(12), dp(16), dp(10));
-        body.setBackground(panel(SHEET, DIVIDER, 12));
+        body.setPadding(dp(12), dp(10), dp(12), dp(10));
+        body.setBackground(panel(SHEET, DIVIDER, 16));
         if (heading != null) {
             TextView title = text(heading, 21, INK);
-            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTypeface(MEDIUM);
             title.setGravity(Gravity.CENTER_VERTICAL);
             title.setPadding(dp(10), 0, 0, 0);
             body.addView(title, new LinearLayout.LayoutParams(-1, dp(44)));
@@ -779,7 +798,8 @@ public final class MainActivity extends Activity {
     }
 
     private TextView addSheetAction(LinearLayout body, String label, Runnable action) {
-        TextView button = text(label, 16, INK);
+        TextView button = text(label, 17, INK);
+        button.setTypeface(MEDIUM);
         button.setGravity(Gravity.CENTER_VERTICAL);
         button.setPadding(dp(10), 0, dp(10), 0);
         button.setBackground(focusBackground());
@@ -807,6 +827,7 @@ public final class MainActivity extends Activity {
             row.setFocusable(true);
             row.setSelected(i == selected);
             TextView label = text(labels[i], 17, i == selected ? LIVE : INK);
+            if (i == selected) label.setTypeface(MEDIUM);
             row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
             if (i == selected) row.addView(text("已选", 13, LIVE));
             row.setOnClickListener(view -> {
@@ -816,10 +837,12 @@ public final class MainActivity extends Activity {
             rows.addView(row, new LinearLayout.LayoutParams(-1, dp(46)));
             if (initial == null || i == selected) initial = row;
         }
-        addDivider(body);
-        TextView close = addSheetAction(body, "取消", dialog::dismiss);
+        if (title != null) {
+            addDivider(body);
+            addSheetAction(body, "取消", dialog::dismiss);
+        }
         showSheet(dialog, body);
-        (initial == null ? close : initial).requestFocus();
+        if (initial != null) initial.requestFocus();
     }
 
     private void showSheetMessage(String heading, String message) {
@@ -873,7 +896,7 @@ public final class MainActivity extends Activity {
         String[] labels = new String[channel.lines.size()];
         for (int i = 0; i < labels.length; i++) {
             String label = channel.lines.get(i).label;
-            labels[i] = label.isEmpty() ? "线路 " + (i + 1) : label;
+            labels[i] = label.isEmpty() ? "高清" : label;
         }
         choose(null, labels, channel.lines.indexOf(playingLine), (dialog, index) -> {
                 tools.setVisibility(View.GONE);
