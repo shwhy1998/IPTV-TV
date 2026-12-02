@@ -620,6 +620,7 @@ public final class MainActivity extends Activity {
         final ImageView logo = newLogo();
         final TextView name = text("", 18, INK);
         final TextView title = programmeText(14, MUTED, 3);
+        final TextView multiLine = text("多线", 12, MUTED);
         final TextView live = text("在播", 12, LIVE);
         final GradientDrawable selected = focusFrame();
 
@@ -640,7 +641,10 @@ public final class MainActivity extends Activity {
             titlePosition.topMargin = dp(3);
             labels.addView(title, titlePosition);
             container.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-            container.addView(live);
+            LinearLayout.LayoutParams livePosition = new LinearLayout.LayoutParams(-2, -2);
+            livePosition.leftMargin = dp(6);
+            container.addView(multiLine);
+            container.addView(live, livePosition);
         }
 
         void bind(Playlist.Channel channel, boolean focused) {
@@ -650,6 +654,7 @@ public final class MainActivity extends Activity {
             Playlist.Programme programme = playlist.programme(channel, false);
             title.setText(programme == null ? "暂无节目单" : programme.title);
             title.setTextColor(programme == null ? MUTED : focused ? LIVE : PROGRAMME);
+            multiLine.setVisibility(channel.lines.size() >= 2 ? View.VISIBLE : View.GONE);
             live.setVisibility(channel == playing ? View.VISIBLE : View.GONE);
             logoLoader.bind(logo, channel, View.INVISIBLE, null);
         }
